@@ -1,0 +1,24 @@
+# .github/workflows/backup.yml
+name: Backup Supabase - Band Manager
+on:
+  schedule:
+    - cron: "0 18 */2 * *"
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Install Postgres 17 client
+        run: |
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+      - name: Dump database
+        run: |
+          /usr/lib/postgresql/17/bin/pg_dump "${{ secrets.SUPABASE_BANDMANAGER_SECRET }}" \
+            --schema=public --no-owner --file=backup.sql
+      - uses: actions/upload-artifact@v4
+        with:
+          name: supabase-backup-${{ github.run_id }}
+          path: backup.sql
+          retention-days: 5
