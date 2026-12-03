@@ -1,5 +1,5 @@
 # .github/workflows/backup.yml
-name: Backup Supabase
+name: Backup Supabase - Ledger
 on:
   schedule:
     - cron: "0 18 * * *"
